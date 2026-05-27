@@ -5,7 +5,6 @@ Ported directly from src/analyze_windows.py. Three metrics:
   2. Highest GOOD siRNA density (count / bp).
   3. Highest Σ(1/rank) of GOOD siRNAs (rewards top-ranked candidates).
 """
-import os
 from pathlib import Path
 
 import matplotlib
@@ -68,11 +67,12 @@ class WindowAnalysisService:
         if window_sizes is None:
             window_sizes = [300]
 
+        out_dir.mkdir(parents=True, exist_ok=True)
         df = pd.read_csv(input_csv, sep="\t")
         df = df.sort_values("Pos")
+        df["RANK"] = pd.to_numeric(df["RANK"], errors="coerce")
         good = df[df["Status"] == "GOOD"].copy()
         bad = df[df["Status"] == "BAD"].copy()
-        df["RANK"] = pd.to_numeric(df["RANK"], errors="coerce")
         n_good, n_bad = len(good), len(bad)
 
         acc_df = self._parse_lunp(lunp_file)
