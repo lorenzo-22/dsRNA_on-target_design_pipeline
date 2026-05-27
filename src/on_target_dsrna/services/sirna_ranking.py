@@ -18,11 +18,13 @@ class SiRNARankingService:
         self,
         tools_dir: Path = TOOLS_DIR,
         viennarna_bin: str = VIENNARNA_BIN,
+        timeout: int = 600,
     ) -> None:
         self.tools_dir = tools_dir
         self.viennarna_bin = viennarna_bin
+        self.timeout = timeout
 
-    def _env(self) -> dict:
+    def _env(self) -> dict[str, str]:
         """Build subprocess env with ViennaRNA bin prepended to PATH."""
         env = os.environ.copy()
         existing_path = env.get("PATH", "")
@@ -53,6 +55,9 @@ class SiRNARankingService:
         longest_seq = self.select_longest(fasta_path)
         script = self.tools_dir / "get_all_sirnas_21.py"
 
+        if not fasta_path.exists():
+            raise FileNotFoundError(f"Input FASTA not found: {fasta_path}")
+
         result = subprocess.run(
             [sys.executable, str(script), gene_name],
             input=longest_seq,
@@ -60,6 +65,7 @@ class SiRNARankingService:
             text=True,
             env=self._env(),
             cwd=str(output_dir),
+            timeout=self.timeout,
         )
         if result.returncode != 0:
             raise RuntimeError(
@@ -91,6 +97,11 @@ class SiRNARankingService:
 
         perl_script = self.tools_dir / "RNAxs_21.pl"
 
+        if not transcript_fa.exists():
+            raise FileNotFoundError(f"Transcript FASTA not found: {transcript_fa}")
+        if not sirnas_fa.exists():
+            raise FileNotFoundError(f"siRNA candidates FASTA not found: {sirnas_fa}")
+
         with open(output_csv, "w") as out_f:
             result = subprocess.run(
                 [
@@ -103,9 +114,11 @@ class SiRNARankingService:
                 text=True,
                 env=self._env(),
                 cwd=str(output_dir),
+                timeout=self.timeout,
             )
 
         if result.returncode != 0:
+            output_csv.unlink(missing_ok=True)
             logger.error(f"RNAxs_21.pl stderr for '{gene_name}':\n{result.stderr}")
             raise RuntimeError(f"RNAxs_21.pl failed for '{gene_name}'")
 
@@ -118,12 +131,13 @@ class SiRNARankingService:
             result = subprocess.run(
                 ["ps2pdf", str(ps_file), str(pdf_file)],
                 capture_output=True,
+                text=True,
                 env=self._env(),
             )
             if result.returncode != 0:
                 logger.warning(
                     f"ps2pdf failed for {ps_file.name}: "
-                    f"{result.stderr.decode(errors='replace').strip()}"
+                    f"{result.stderr.strip()}"
                 )
             else:
                 logger.debug(f"Converted {ps_file.name} → {pdf_file.name}")
