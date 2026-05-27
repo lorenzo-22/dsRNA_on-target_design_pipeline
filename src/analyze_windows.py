@@ -217,6 +217,93 @@ def analyze_windows(input_file, lunp_file, gene_name, out_dir):
     plt.savefig(out_plot2)
     plt.close()
 
+    # ------------------------------------------------------------------ #
+    # Plot 3: Best window by highest sum of reciprocal ranks (Σ 1/rank)  #
+    # Rewards windows with many top-ranked GOOD siRNAs; rank-1 siRNA     #
+    # contributes 1.0, rank-2 → 0.5, rank-10 → 0.1, etc.                #
+    # ------------------------------------------------------------------ #
+    fig3, (ax3a, ax3b) = plt.subplots(2, 1, figsize=(14, 10), sharex=True)
+
+    # Sparse reciprocal-rank series: GOOD positions → 1/rank, others → NaN
+    good_recip_series = pd.Series(np.nan, index=list(full_range))
+    for _, row in good.iterrows():
+        r = float(row['RANK'])
+        if r > 0:
+            good_recip_series[int(row['Pos'])] = 1.0 / r
+
+    if not bad.empty:
+        ax3a.scatter(bad['Pos'], bad['RANK'], color='red', s=1, alpha=0.2,
+                     label=f'BAD ({n_bad})', zorder=2)
+    if not good.empty:
+        ax3a.scatter(good['Pos'], good['RANK'], color='green', s=2, alpha=0.4,
+                     label=f'GOOD ({n_good})', zorder=3)
+    ax3a.set_ylabel('Rank (scatter)', color='gray')
+
+    ax3a_score = ax3a.twinx()
+
+    ax3b.plot(acc_df['Pos'], acc_df['Accessibility'], color='lightgray',
+              linewidth=0.5, alpha=0.5, label='Nucleotide Accessibility')
+
+    best_recip_window = {'size': None, 'start': None, 'score': -np.inf}
+    recip_results = []
+
+    for w in window_sizes:
+        # Rolling sum of 1/rank; NaN positions ignored (min_periods=1)
+        rolled_recip = good_recip_series.rolling(window=w, min_periods=1).sum().shift(-(w - 1))
+        # Windows with zero GOOD siRNAs → NaN after shift; drop them
+        valid_recip = rolled_recip.dropna()
+        valid_recip = valid_recip[valid_recip > 0]
+        if valid_recip.empty:
+            continue
+
+        temp = valid_recip.reset_index()
+        temp.columns = ['Window_Start', 'Recip_Rank_Sum']
+        temp['Window_Size'] = w
+        recip_results.append(temp)
+        ax3a_score.plot(temp['Window_Start'], temp['Recip_Rank_Sum'],
+                        linewidth=2, color='steelblue', label=f'Σ(1/rank) Win {w}')
+
+        rolled_acc = rolling_shift(indexed_acc, w, 'mean')
+        temp_acc = rolled_acc.dropna().reset_index()
+        temp_acc.columns = ['Window_Start', 'Avg_Accessibility']
+        ax3b.plot(temp_acc['Window_Start'], temp_acc['Avg_Accessibility'],
+                  linewidth=2, label=f'Win {w}')
+
+        max_idx = int(valid_recip.idxmax())
+        max_val = float(valid_recip.max())
+        if max_val > best_recip_window['score']:
+            best_recip_window = {'size': w, 'start': max_idx, 'score': round(max_val, 4)}
+
+    if best_recip_window['size'] is not None:
+        lbl = (f"Best window: size={best_recip_window['size']}bp, "
+               f"start={best_recip_window['start']}, "
+               f"Σ(1/rank)={best_recip_window['score']}")
+        highlight_window(ax3a, ax3b, best_recip_window['start'], best_recip_window['size'], lbl)
+        ax3a_score.axvline(best_recip_window['start'], color='gold', linewidth=1.5, linestyle='--')
+        print(f"[Recip-rank]  {lbl}")
+
+    ax3a.set_title(f'{gene_name} — Best Window by Σ(1/rank) of GOOD siRNAs')
+    ax3a.set_ylabel('Rank (scatter)', color='gray')
+    ax3a.tick_params(axis='y', labelcolor='gray')
+    ax3a_score.set_ylabel('Σ(1/rank) score', color='steelblue')
+    ax3a_score.tick_params(axis='y', labelcolor='steelblue')
+    handles_l, labels_l = ax3a.get_legend_handles_labels()
+    handles_r, labels_r = ax3a_score.get_legend_handles_labels()
+    ax3a.legend(handles_l + handles_r, labels_l + labels_r,
+                loc='upper right', fontsize='small', ncol=2)
+    ax3a.grid(True, linestyle='--', alpha=0.5)
+    ax3b.set_title('mRNA Target Accessibility (Higher is Better)')
+    ax3b.set_ylabel('Avg Unpaired Probability')
+    ax3b.set_xlabel('mRNA Position')
+    ax3b.set_ylim(0, 1)
+    ax3b.legend(loc='upper right', fontsize='small', ncol=2)
+    ax3b.grid(True, linestyle='--', alpha=0.5)
+
+    plt.tight_layout()
+    out_plot3 = os.path.join(out_dir, f'{gene_name}_window_by_combined_score.pdf')
+    plt.savefig(out_plot3)
+    plt.close()
+
     # Save CSVs
     if rank_results:
         pd.concat(rank_results).to_csv(
@@ -224,8 +311,11 @@ def analyze_windows(input_file, lunp_file, gene_name, out_dir):
     if count_results:
         pd.concat(count_results).to_csv(
             os.path.join(out_dir, f'{gene_name}_window_by_good_count.csv'), index=False)
+    if recip_results:
+        pd.concat(recip_results).to_csv(
+            os.path.join(out_dir, f'{gene_name}_window_by_combined_score.csv'), index=False)
 
-    print(f"Plots saved to {out_plot1} and {out_plot2}")
+    print(f"Plots saved to {out_plot1}, {out_plot2}, and {out_plot3}")
 
 
 if __name__ == "__main__":
