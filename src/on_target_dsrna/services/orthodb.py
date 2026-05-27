@@ -74,7 +74,9 @@ def find_cluster_for_gene(gene_name: str, taxon: str = "6656") -> Optional[str]:
             cluster_id = entry.get("id")
             if cluster_id and f"at{taxon}" in cluster_id:
                 return cluster_id
-        return search_data["bigdata"][0].get("id")
+        if search_data["bigdata"]:
+            return search_data["bigdata"][0].get("id")
+        return None
 
     data = search_data["data"]
     if not data:
