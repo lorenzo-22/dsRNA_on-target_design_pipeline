@@ -1,6 +1,5 @@
 """Typer CLI for the on-target dsRNA design pipeline."""
 from pathlib import Path
-from typing import Optional
 
 import typer
 from rich.console import Console
@@ -41,26 +40,46 @@ def run_all(
         "--viennarna-bin",
         envvar="VIENNARNA_BIN",
     ),
-    verbose: bool = typer.Option(False, "--verbose", "-v"),
 ) -> None:
-    """Run the full pipeline: fetch -> align -> rank -> windows."""
-    setup_logging(verbose)
+    """Run the full pipeline: fetch → align → rank → windows."""
     console = Console(stderr=True)
     console.print("[bold]Running full pipeline[/bold]\n")
 
     console.rule("[bold]Step 1: fetch[/bold]")
-    fetch_cds.run(gene_ids=gene_ids, organisms=organisms, output_dir=clean_dir)
+    try:
+        fetch_cds.run(
+            gene_ids=gene_ids,
+            organisms=organisms,
+            output_dir=clean_dir,
+            taxon="6656",
+            errors_log=Path("output/fetch_errors.log"),
+        )
+    except (SystemExit, Exception) as e:
+        console.print(f"[red]Step 1 (fetch) failed: {e}[/red]")
+        raise typer.Exit(code=1)
 
     console.rule("[bold]Step 2: align[/bold]")
-    align.run(input_dir=clean_dir, align_out=align_out, plots_out=plots_out)
+    try:
+        align.run(input_dir=clean_dir, align_out=align_out, plots_out=plots_out)
+    except (SystemExit, Exception) as e:
+        console.print(f"[red]Step 2 (align) failed: {e}[/red]")
+        raise typer.Exit(code=1)
 
     console.rule("[bold]Step 3: rank[/bold]")
-    rank_sirnas.run(input_dir=clean_dir, output_dir=rnaxs_out, viennarna_bin=viennarna_bin)
+    try:
+        rank_sirnas.run(input_dir=clean_dir, output_dir=rnaxs_out, viennarna_bin=viennarna_bin)
+    except (SystemExit, Exception) as e:
+        console.print(f"[red]Step 3 (rank) failed: {e}[/red]")
+        raise typer.Exit(code=1)
 
     console.rule("[bold]Step 4: windows[/bold]")
-    analyze_windows.run(input_dir=rnaxs_out, window_sizes=window_sizes)
+    try:
+        analyze_windows.run(input_dir=rnaxs_out, window_sizes=window_sizes)
+    except (SystemExit, Exception) as e:
+        console.print(f"[red]Step 4 (windows) failed: {e}[/red]")
+        raise typer.Exit(code=1)
 
-    console.print("\n[green bold]Pipeline complete[/green bold]")
+    console.print("\n[green bold]✓ Pipeline complete[/green bold]")
 
 
 @app.callback(invoke_without_command=True)
