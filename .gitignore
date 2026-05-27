@@ -1,0 +1,21 @@
+# Virtual environment
+.venv/
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

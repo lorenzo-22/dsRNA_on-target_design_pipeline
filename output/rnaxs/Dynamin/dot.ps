@@ -1,0 +1,260 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%Title: RNA Dot Plot
+%%Creator: ViennaRNA-2.2.5
+%%CreationDate: Wed Apr  8 21:19:28 2026
+%%BoundingBox: 66 211 518 662
+%%DocumentFonts: Helvetica
+%%Pages: 1
+%%EndComments
+
+%Options: 
+% 
+%This file contains the square roots of the base pair probabilities in the form
+% i  j  sqrt(p(i,j)) ubox
+
+%%BeginProlog
+/DPdict 100 dict def
+DPdict begin
+/logscale false def
+/lpmin 1e-05 log def
+
+/box { %size x y box - draws box centered on x,y
+   2 index 0.5 mul sub            % x -= 0.5
+   exch 2 index 0.5 mul sub exch  % y -= 0.5
+   3 -1 roll dup rectfill
+} bind def
+
+/ubox {
+   logscale {
+      log dup add lpmin div 1 exch sub dup 0 lt { pop 0 } if
+   } if
+   3 1 roll
+   exch len exch sub 1 add box
+} bind def
+
+/lbox {
+   3 1 roll
+   len exch sub 1 add box
+} bind def
+
+/drawseq {
+% print sequence along all 4 sides
+[ [0.7 -0.3 0 ]
+  [0.7 0.7 len add 0]
+  [-0.3 len sub -0.4 -90]
+  [-0.3 len sub 0.7 len add -90]
+] {
+   gsave
+    aload pop rotate translate
+    0 1 len 1 sub {
+     dup 0 moveto
+     sequence exch 1 getinterval
+     show
+    } for
+   grestore
+  } forall
+} bind def
+
+/drawgrid{
+  0.01 setlinewidth
+  len log 0.9 sub cvi 10 exch exp  % grid spacing
+  dup 1 gt {
+     dup dup 20 div dup 2 array astore exch 40 div setdash
+  } { [0.3 0.7] 0.1 setdash } ifelse
+  0 exch len {
+     dup dup
+     0 moveto
+     len lineto
+     dup
+     len exch sub 0 exch moveto
+     len exch len exch sub lineto
+     stroke
+  } for
+  [] 0 setdash
+  0.04 setlinewidth
+  currentdict /cutpoint known {
+    cutpoint 1 sub
+    dup dup -1 moveto len 1 add lineto
+    len exch sub dup
+    -1 exch moveto len 1 add exch lineto
+    stroke
+  } if
+  0.5 neg dup translate
+} bind def
+
+end
+%%EndProlog
+DPdict begin
+%delete next line to get rid of title
+270 665 moveto /Helvetica findfont 14 scalefont setfont (dot.ps) show
+
+/sequence { (\
+UUAUUGUUUUCCUGUGGGUGG\
+) } def
+/len { sequence length } bind def
+
+72 216 translate
+72 6 mul len 1 add div dup scale
+/Helvetica findfont 0.95 scalefont setfont
+
+drawseq
+0.5 dup translate
+% draw diagonal
+0.04 setlinewidth
+0 len moveto len 0 lineto stroke
+
+/min { 2 copy gt { exch } if pop } bind def
+
+/utri{ % i j prob utri
+  gsave
+  1 min 2 div
+  0.85 mul 0.15 add 0.95  0.33
+  3 1 roll % prepare hsb color
+  sethsbcolor
+  % now produce the coordinates for lines
+  exch 1 sub dup len exch sub dup 4 -1 roll dup 3 1 roll dup len exch sub
+  moveto lineto lineto closepath fill
+  grestore
+} bind def
+/uHmotif{ % i j uHmotif
+  gsave
+  1 min 2 div
+  0.85 mul 0.15 add 0.95  0.99
+  3 1 roll % prepare hsb color
+  sethsbcolor
+  % now produce the coordinates for lines
+  exch 1 sub dup len exch sub dup 4 -1 roll dup 3 1 roll dup len exch sub
+  moveto lineto lineto closepath fill
+  grestore
+} bind def
+/lHmotif{ % i j lHmotif
+  gsave
+  1 min 2 div
+  0.85 mul 0.15 add 0.95  0.99
+  3 1 roll % prepare hsb color
+  sethsbcolor
+  % now produce the coordinates for lines
+  dup len exch sub dup 4 -1 roll 1 sub dup 3 1 roll dup len exch sub
+  moveto lineto lineto closepath fill
+  grestore
+} bind def
+/uImotif{ % i j k l uImotif
+  gsave
+  1 min 2 div
+  0.85 mul 0.15 add 0.95  0.99
+  3 1 roll % prepare hsb color
+  sethsbcolor
+  % now produce the coordinates for lines
+  1 sub dup 5 1 roll exch len exch sub dup 5 1 roll 3 -1 roll dup
+  5 1 roll exch 4 1 roll 3 1 roll exch 1 sub len exch sub dup 3 1 roll
+  moveto lineto lineto lineto closepath fill
+  grestore
+} bind def
+/lImotif{ % i j k l lImotif
+  gsave
+  1 min 2 div
+  0.85 mul 0.15 add 0.95  0.99
+  3 1 roll % prepare hsb color
+  sethsbcolor
+  % now produce the coordinates for lines
+  4 -1 roll 1 sub dup 5 1 roll exch 1 sub len exch sub dup 3 -1 roll exch
+  5 -1 roll len exch sub dup 6 -1 roll dup 3 1 roll 7 4 roll
+  moveto lineto lineto lineto closepath fill
+  grestore
+} bind def
+
+%data starts here
+
+%start of quadruplex data
+
+%start of Hmotif data
+
+%start of Imotif data
+
+%draw the grid
+drawgrid
+
+%start of base pair probability data
+1 6 0.023228205 ubox
+1 14 0.005745078 ubox
+1 16 0.008219979 ubox
+1 17 0.122368133 ubox
+1 18 0.010998266 ubox
+1 20 0.008859312 ubox
+1 21 0.080196462 ubox
+2 6 0.008775241 ubox
+2 14 0.011662572 ubox
+2 16 0.155183802 ubox
+2 17 0.012374746 ubox
+2 18 0.005336863 ubox
+2 20 0.144178650 ubox
+2 21 0.007517823 ubox
+3 7 0.008007796 ubox
+3 8 0.026346783 ubox
+3 9 0.023792159 ubox
+3 10 0.027626718 ubox
+3 13 0.012294405 ubox
+3 15 0.159336329 ubox
+3 19 0.150993958 ubox
+4 14 0.154971345 ubox
+4 16 0.006713356 ubox
+4 17 0.016691562 ubox
+4 18 0.148062420 ubox
+4 20 0.008195318 ubox
+4 21 0.025926451 ubox
+5 14 0.015809486 ubox
+5 16 0.021785656 ubox
+5 17 0.137645604 ubox
+5 18 0.031563448 ubox
+5 20 0.036897877 ubox
+5 21 0.028920761 ubox
+6 10 0.008299698 ubox
+6 11 0.077666133 ubox
+6 12 0.099467429 ubox
+6 13 0.017558144 ubox
+6 15 0.022406277 ubox
+6 19 0.038804590 ubox
+7 14 0.041844585 ubox
+7 16 0.045498828 ubox
+7 17 0.020392268 ubox
+7 18 0.047749610 ubox
+7 20 0.050522793 ubox
+7 21 0.122258552 ubox
+8 14 0.027360067 ubox
+8 16 0.025825602 ubox
+8 17 0.059653433 ubox
+8 18 0.018647355 ubox
+8 20 0.192986804 ubox
+8 21 0.148149456 ubox
+9 14 0.029641640 ubox
+9 16 0.061260882 ubox
+9 17 0.021996852 ubox
+9 18 0.070384264 ubox
+9 20 0.214979034 ubox
+9 21 0.048231321 ubox
+10 14 0.010657634 ubox
+10 16 0.020382766 ubox
+10 17 0.089853530 ubox
+10 18 0.416123837 ubox
+10 20 0.061863132 ubox
+10 21 0.061786530 ubox
+11 16 0.096149382 ubox
+11 17 0.541572890 ubox
+11 18 0.412726604 ubox
+11 20 0.098342970 ubox
+11 21 0.370697010 ubox
+12 16 0.538262285 ubox
+12 17 0.413782331 ubox
+12 18 0.104446156 ubox
+12 20 0.379051554 ubox
+12 21 0.073177462 ubox
+13 17 0.094539507 ubox
+13 18 0.065053832 ubox
+13 20 0.072450800 ubox
+13 21 0.007495453 ubox
+14 19 0.039602010 ubox
+15 20 0.009605049 ubox
+15 21 0.010372824 ubox
+showpage
+end
+%%EOF

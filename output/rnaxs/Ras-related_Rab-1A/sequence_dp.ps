@@ -1,0 +1,1336 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%Title: RNA Dot Plot
+%%Creator: ViennaRNA-2.2.5
+%%CreationDate: Wed Apr  8 22:19:32 2026
+%%BoundingBox: 66 530 520 650
+%%DocumentFonts: Helvetica
+%%Pages: 1
+%%EndComments
+
+%Options: 
+%This file contains the square roots of the base pair probabilities in the form
+% i  j  sqrt(p(i,j)) ubox
+
+%%BeginProlog
+/DPdict 100 dict def
+DPdict begin
+/logscale false def
+/lpmin 1e-05 log def
+
+/box { %size x y box - draws box centered on x,y
+   2 index 0.5 mul sub            % x -= 0.5
+   exch 2 index 0.5 mul sub exch  % y -= 0.5
+   3 -1 roll dup rectfill
+} bind def
+
+/ubox {
+   logscale {
+      log dup add lpmin div 1 exch sub dup 0 lt { pop 0 } if
+   } if
+   3 1 roll
+   exch len exch sub 1 add box
+} bind def
+
+/lbox {
+   3 1 roll
+   len exch sub 1 add box
+} bind def
+
+/drawseq {
+% print sequence along all 4 sides
+[ [0.7 -0.3 0 ]
+  [0.7 0.7 len add 0]
+  [-0.3 len sub -0.4 -90]
+  [-0.3 len sub 0.7 len add -90]
+] {
+   gsave
+    aload pop rotate translate
+    0 1 len 1 sub {
+     dup 0 moveto
+     sequence exch 1 getinterval
+     show
+    } for
+   grestore
+  } forall
+} bind def
+
+/drawgrid{
+  0.01 setlinewidth
+  len log 0.9 sub cvi 10 exch exp  % grid spacing
+  dup 1 gt {
+     dup dup 20 div dup 2 array astore exch 40 div setdash
+  } { [0.3 0.7] 0.1 setdash } ifelse
+  0 exch len {
+     dup dup
+     0 moveto
+     len lineto
+     dup
+     len exch sub 0 exch moveto
+     len exch len exch sub lineto
+     stroke
+  } for
+  [] 0 setdash
+  0.04 setlinewidth
+  currentdict /cutpoint known {
+    cutpoint 1 sub
+    dup dup -1 moveto len 1 add lineto
+    len exch sub dup
+    -1 exch moveto len 1 add exch lineto
+    stroke
+  } if
+  0.5 neg dup translate
+} bind def
+
+end
+%%EndProlog
+DPdict begin
+%delete next line to get rid of title
+270 665 moveto /Helvetica findfont 14 scalefont setfont (sequence) show
+
+/sequence { (\
+AUGUCCACAAUGAAUCCCGAGUAUGAUUACCUGUUUAAGCUGCUUUUAAUUGGAGAUUCAGGAGUUGGAAAAUCCUGUCUUCUACUCCGUUUUGCUGACGAUACGUACACGGAAAGUUAUAUCAGUACUAUCGGUGUAGAUUUCAAAAUAAGAACAAUCGAUCUAGAUGGAAAGACAAUAAAGUUACAAAUCUGGGAUACAGCGGGUCAAGAACGAUUCAGAACAAUUACAAGUUCUUAUUACAGAGGUGCACAC\
+GGUAUUAUUGUUGUUUAUGACUGCACAGAUCAGGAAACCUUCAAUAAUGUUAAACAGUGGUUGGAGGAGAUAGAUCGUUAUGCGUGUGAUAAUGUAAAUAAGCUGCUGGUUGGCAACAAAUGUGAUCUUCAUACUAAAAAAGUUGUUGAUUACACAACAGCAAAGGAGUAUGCAGAUCAGCUUGGUAUACCAUUCUUGGAAACAUCUGCAAAAAAUGCAAUGAAUGUAGAACAAGCUUUCAUGACAAUGGCUGCA\
+GAAAUAAAACUAAGAGUAGGUCCACCGUCGAGUGGUAACAGUGAUCCAGCAAAUAAAGUGAAGAUAGAACAUGGACGUCCGAUCGAAGCCUCUAAAUCAGGGUGUUGCUGA\
+) } def
+/winSize 40 def
+/len { sequence length } bind def
+
+292 416 translate
+72 6 mul len 1 add winSize add 2 sqrt mul div dup scale
+/Helvetica findfont 0.95 scalefont setfont
+
+/drawseq_turn {% print sequence at bottom
+   gsave
+   len 2 sqrt div dup neg 0.28 add exch 0.78 sub translate
+    0 1 len 1 sub {
+     dup dup 2 sqrt mul 0 moveto
+     sequence exch 1 getinterval
+     show
+    } for
+   grestore
+} bind def
+/drawgrid_turn{
+  0.01 setlinewidth
+  len log 0.9 sub cvi 10 exch exp  % grid spacing
+  dup 1 gt {
+     dup dup 20 div dup 2 array astore exch 40 div setdash
+  } { [0.3 0.7] 0.1 setdash } ifelse
+  0 exch len {    %for (0, gridspacing, len) 
+     dup dup      %duplicate what - gridspacing??
+     dup len exch sub moveto     %moveto diagonal?
+     dup winSize gt
+     {dup dup len exch sub winSize add lineto}
+     {dup len lineto}ifelse
+     dup len exch sub moveto  %moveto diagonal?
+     dup len winSize sub le
+     {dup dup len exch sub dup winSize exch sub len add exch lineto}
+     {dup dup len exch sub len exch lineto}ifelse     stroke pop pop
+  } for
+  len log 0.9 sub cvi 10 exch exp  % grid spacing
+      dup 1 gt {
+          dup dup 20 div dup 2 array astore exch 40 div setdash
+      } { [0.3 0.7] 0.1 setdash } ifelse
+      0 exch len {    %for (0, gridspacing, len) 
+     dup dup      %duplicate what - gridspacing??
+     dup len exch sub moveto     %moveto diagonal?
+     len exch sub 0.7 sub exch 0.7 sub exch lineto
+     stroke
+   }for
+ winSize len moveto  len winSize  lineto stroke
+  [] 0 setdash
+  0.04 setlinewidth 
+  currentdict /cutpoint known {
+    cutpoint 1 sub
+    dup dup -1 moveto len 1 add lineto
+    len exch sub dup
+    -1 exch moveto len 1 add exch lineto
+   stroke
+  } if
+  0.5 neg dup translate
+} bind def 
+
+0.5 dup translate
+drawseq_turn
+45 rotate
+
+
+%draw the grid
+drawgrid_turn
+
+%start of base pair probability data
+2 9 0.1614 ubox
+3 8 0.1521 ubox
+3 40 0.1206 ubox
+4 13 0.1669 ubox
+4 39 0.1020 ubox
+5 12 0.1627 ubox
+6 12 0.1601 ubox
+7 11 0.1210 ubox
+7 34 0.3492 ubox
+8 33 0.3528 ubox
+8 42 0.1003 ubox
+9 32 0.3224 ubox
+11 37 0.1995 ubox
+11 48 0.2602 ubox
+12 36 0.2091 ubox
+12 47 0.2759 ubox
+13 28 0.3292 ubox
+13 35 0.2027 ubox
+13 46 0.2672 ubox
+13 51 0.2376 ubox
+14 27 0.3283 ubox
+14 34 0.1940 ubox
+14 45 0.2448 ubox
+14 50 0.2428 ubox
+15 26 0.3196 ubox
+15 33 0.1731 ubox
+15 49 0.2257 ubox
+15 54 0.1131 ubox
+16 25 0.3094 ubox
+16 53 0.1197 ubox
+16 55 0.1575 ubox
+17 42 0.1086 ubox
+17 52 0.1114 ubox
+17 53 0.3896 ubox
+18 33 0.1676 ubox
+18 42 0.1274 ubox
+18 52 0.3817 ubox
+19 31 0.2038 ubox
+19 32 0.1612 ubox
+19 43 0.1924 ubox
+19 45 0.5584 ubox
+19 51 0.3611 ubox
+19 59 0.1004 ubox
+20 41 0.4706 ubox
+20 44 0.5878 ubox
+20 50 0.3394 ubox
+21 30 0.3273 ubox
+21 40 0.4779 ubox
+21 43 0.5828 ubox
+22 29 0.3218 ubox
+22 39 0.4624 ubox
+22 42 0.5685 ubox
+22 48 0.1964 ubox
+23 28 0.3090 ubox
+23 41 0.5294 ubox
+23 47 0.2096 ubox
+24 37 0.4673 ubox
+24 60 0.2144 ubox
+25 35 0.1285 ubox
+25 36 0.4740 ubox
+25 40 0.3643 ubox
+25 45 0.2099 ubox
+25 51 0.2614 ubox
+25 58 0.1360 ubox
+25 59 0.2390 ubox
+26 34 0.1385 ubox
+26 35 0.4621 ubox
+26 44 0.2168 ubox
+26 50 0.2755 ubox
+26 57 0.1759 ubox
+26 58 0.2107 ubox
+27 33 0.1417 ubox
+27 38 0.3780 ubox
+27 49 0.2738 ubox
+27 56 0.1985 ubox
+28 37 0.4248 ubox
+28 42 0.2188 ubox
+28 48 0.2691 ubox
+28 55 0.1876 ubox
+28 56 0.1254 ubox
+29 36 0.3951 ubox
+29 41 0.2190 ubox
+29 47 0.2551 ubox
+30 53 0.2736 ubox
+31 39 0.3044 ubox
+31 52 0.2704 ubox
+31 53 0.1582 ubox
+31 61 0.1162 ubox
+32 38 0.3000 ubox
+32 52 0.1554 ubox
+32 60 0.1198 ubox
+33 40 0.1558 ubox
+33 43 0.2809 ubox
+33 50 0.2266 ubox
+33 51 0.1366 ubox
+33 59 0.1188 ubox
+34 39 0.1462 ubox
+34 42 0.2745 ubox
+34 49 0.2319 ubox
+35 48 0.2082 ubox
+35 49 0.2632 ubox
+36 48 0.2881 ubox
+37 45 0.1501 ubox
+37 46 0.1529 ubox
+37 47 0.2895 ubox
+38 44 0.1606 ubox
+38 45 0.1606 ubox
+38 46 0.2805 ubox
+39 43 0.1579 ubox
+39 44 0.1175 ubox
+39 45 0.2361 ubox
+40 55 0.1799 ubox
+41 54 0.1780 ubox
+43 52 0.1747 ubox
+50 84 0.1066 ubox
+51 84 0.2550 ubox
+51 89 0.3158 ubox
+52 82 0.7454 ubox
+52 83 0.2688 ubox
+52 88 0.4790 ubox
+53 81 0.7450 ubox
+53 82 0.2674 ubox
+53 87 0.4701 ubox
+54 80 0.7563 ubox
+54 81 0.2226 ubox
+54 83 0.1619 ubox
+54 86 0.4577 ubox
+55 79 0.7627 ubox
+55 80 0.1376 ubox
+55 82 0.1753 ubox
+55 85 0.4409 ubox
+56 78 0.7250 ubox
+56 80 0.1551 ubox
+56 81 0.1695 ubox
+57 77 0.2649 ubox
+57 84 0.1505 ubox
+59 77 0.7825 ubox
+60 76 0.8185 ubox
+60 81 0.1068 ubox
+60 83 0.2947 ubox
+61 75 0.8165 ubox
+61 80 0.1136 ubox
+61 82 0.3033 ubox
+61 88 0.4961 ubox
+62 74 0.8098 ubox
+62 79 0.1136 ubox
+62 81 0.2985 ubox
+62 87 0.5147 ubox
+63 73 0.7650 ubox
+63 78 0.1113 ubox
+63 80 0.2954 ubox
+63 86 0.5140 ubox
+64 73 0.2164 ubox
+64 79 0.2929 ubox
+64 85 0.5078 ubox
+65 71 0.1869 ubox
+65 72 0.4101 ubox
+65 77 0.1581 ubox
+65 84 0.3745 ubox
+66 70 0.1888 ubox
+66 71 0.4369 ubox
+66 84 0.3388 ubox
+67 75 0.3454 ubox
+67 76 0.1207 ubox
+67 80 0.1061 ubox
+67 82 0.1210 ubox
+67 83 0.4651 ubox
+68 74 0.3438 ubox
+68 75 0.1209 ubox
+68 79 0.1116 ubox
+68 81 0.1178 ubox
+68 82 0.4685 ubox
+69 73 0.2971 ubox
+69 78 0.1091 ubox
+69 80 0.1118 ubox
+69 81 0.4585 ubox
+70 80 0.4191 ubox
+72 78 0.2551 ubox
+73 77 0.2369 ubox
+76 100 0.1573 ubox
+76 103 0.2531 ubox
+77 99 0.2069 ubox
+77 102 0.2768 ubox
+78 98 0.2037 ubox
+78 101 0.2744 ubox
+79 97 0.2003 ubox
+79 100 0.2696 ubox
+81 98 0.2577 ubox
+82 94 0.1421 ubox
+82 97 0.2569 ubox
+84 117 0.1435 ubox
+85 94 0.2300 ubox
+85 116 0.1555 ubox
+86 113 0.4958 ubox
+87 112 0.5345 ubox
+88 100 0.5351 ubox
+88 105 0.3721 ubox
+88 111 0.5262 ubox
+89 99 0.5699 ubox
+89 104 0.4125 ubox
+89 110 0.5169 ubox
+90 98 0.5609 ubox
+90 103 0.3905 ubox
+90 109 0.4795 ubox
+91 97 0.5463 ubox
+92 101 0.3869 ubox
+92 107 0.1090 ubox
+93 100 0.3880 ubox
+93 107 0.4053 ubox
+93 127 0.3125 ubox
+94 99 0.3772 ubox
+94 106 0.4297 ubox
+94 110 0.1013 ubox
+94 126 0.3662 ubox
+95 105 0.4246 ubox
+95 125 0.3648 ubox
+96 103 0.1348 ubox
+96 109 0.1396 ubox
+96 124 0.3575 ubox
+97 102 0.1060 ubox
+97 104 0.2019 ubox
+97 108 0.1579 ubox
+97 123 0.3502 ubox
+98 106 0.2239 ubox
+98 122 0.3349 ubox
+99 105 0.2294 ubox
+99 116 0.1024 ubox
+99 133 0.4272 ubox
+100 104 0.2125 ubox
+100 132 0.4373 ubox
+101 120 0.2139 ubox
+101 131 0.4293 ubox
+101 141 0.1069 ubox
+102 119 0.2113 ubox
+102 130 0.4211 ubox
+102 140 0.1100 ubox
+103 117 0.2293 ubox
+103 118 0.1818 ubox
+103 129 0.4105 ubox
+103 141 0.2029 ubox
+104 111 0.1275 ubox
+104 116 0.2477 ubox
+104 139 0.3038 ubox
+105 110 0.1235 ubox
+105 128 0.4162 ubox
+106 115 0.1036 ubox
+106 127 0.4092 ubox
+106 138 0.8368 ubox
+107 126 0.4016 ubox
+107 137 0.8873 ubox
+108 125 0.3938 ubox
+108 136 0.8889 ubox
+109 117 0.1299 ubox
+109 135 0.8725 ubox
+110 116 0.1300 ubox
+110 134 0.8561 ubox
+112 123 0.2981 ubox
+112 132 0.8265 ubox
+112 144 0.2586 ubox
+113 122 0.2903 ubox
+113 131 0.8043 ubox
+113 143 0.2544 ubox
+114 142 0.2492 ubox
+115 120 0.1107 ubox
+115 129 0.7942 ubox
+115 141 0.2392 ubox
+116 128 0.7964 ubox
+117 127 0.7035 ubox
+117 139 0.1996 ubox
+118 125 0.1205 ubox
+118 127 0.3348 ubox
+118 138 0.2756 ubox
+119 126 0.4622 ubox
+119 137 0.2775 ubox
+120 124 0.2212 ubox
+120 125 0.4449 ubox
+120 136 0.2735 ubox
+121 135 0.2694 ubox
+122 134 0.2651 ubox
+123 133 0.2594 ubox
+125 132 0.1412 ubox
+130 162 0.3933 ubox
+131 161 0.4455 ubox
+131 171 0.5025 ubox
+132 160 0.4525 ubox
+132 170 0.5541 ubox
+133 159 0.4458 ubox
+134 158 0.4347 ubox
+134 168 0.6171 ubox
+135 156 0.2379 ubox
+135 157 0.3552 ubox
+135 167 0.6146 ubox
+136 155 0.3284 ubox
+137 154 0.3094 ubox
+137 165 0.6035 ubox
+138 164 0.5996 ubox
+139 159 0.3780 ubox
+139 163 0.5933 ubox
+139 176 0.1060 ubox
+140 149 0.1430 ubox
+140 158 0.3724 ubox
+140 162 0.5821 ubox
+141 148 0.1415 ubox
+141 151 0.1645 ubox
+141 157 0.3520 ubox
+141 161 0.5629 ubox
+141 172 0.1946 ubox
+141 173 0.2227 ubox
+142 147 0.1222 ubox
+142 150 0.1620 ubox
+142 151 0.1065 ubox
+142 154 0.3711 ubox
+142 156 0.2463 ubox
+142 160 0.4992 ubox
+142 171 0.2207 ubox
+142 172 0.2474 ubox
+143 153 0.5263 ubox
+143 170 0.2201 ubox
+143 171 0.2491 ubox
+144 152 0.5251 ubox
+144 169 0.2182 ubox
+144 170 0.2445 ubox
+145 168 0.2048 ubox
+149 165 0.1823 ubox
+150 164 0.1288 ubox
+151 164 0.2966 ubox
+152 159 0.2193 ubox
+152 163 0.3260 ubox
+153 158 0.1979 ubox
+153 162 0.3174 ubox
+155 160 0.2169 ubox
+155 169 0.1398 ubox
+155 170 0.1086 ubox
+157 168 0.2262 ubox
+158 167 0.2581 ubox
+158 175 0.1194 ubox
+159 166 0.2568 ubox
+159 174 0.1291 ubox
+160 198 0.1297 ubox
+160 200 0.2675 ubox
+161 198 0.4032 ubox
+162 171 0.1404 ubox
+162 196 0.4877 ubox
+162 197 0.3844 ubox
+163 170 0.1422 ubox
+163 195 0.8569 ubox
+163 196 0.3143 ubox
+164 169 0.1313 ubox
+164 194 0.8768 ubox
+164 195 0.2238 ubox
+165 193 0.8906 ubox
+166 192 0.8793 ubox
+167 191 0.8626 ubox
+168 177 0.1452 ubox
+168 190 0.8342 ubox
+169 176 0.1733 ubox
+170 187 0.2311 ubox
+174 185 0.8234 ubox
+174 208 0.1137 ubox
+175 184 0.8469 ubox
+175 207 0.1113 ubox
+176 183 0.8388 ubox
+176 206 0.1085 ubox
+183 214 0.4016 ubox
+184 213 0.3937 ubox
+185 212 0.3785 ubox
+187 194 0.1090 ubox
+190 207 0.4774 ubox
+191 206 0.4918 ubox
+192 202 0.4597 ubox
+192 205 0.5026 ubox
+193 201 0.4645 ubox
+193 204 0.4950 ubox
+194 200 0.4608 ubox
+194 203 0.4901 ubox
+196 208 0.1502 ubox
+197 207 0.1480 ubox
+198 206 0.1366 ubox
+203 215 0.1170 ubox
+203 221 0.1383 ubox
+204 214 0.1166 ubox
+204 219 0.8831 ubox
+205 218 0.8774 ubox
+206 217 0.8757 ubox
+207 216 0.8660 ubox
+208 215 0.8539 ubox
+209 238 0.2989 ubox
+210 237 0.3227 ubox
+211 219 0.1152 ubox
+211 236 0.3210 ubox
+212 218 0.1122 ubox
+212 235 0.3153 ubox
+213 234 0.3098 ubox
+214 233 0.3047 ubox
+215 241 0.2822 ubox
+216 240 0.2930 ubox
+217 239 0.2839 ubox
+218 239 0.1304 ubox
+220 237 0.8907 ubox
+221 236 0.9490 ubox
+222 235 0.9376 ubox
+223 234 0.9254 ubox
+224 233 0.9128 ubox
+232 249 0.1054 ubox
+233 251 0.1043 ubox
+234 247 0.2340 ubox
+235 246 0.2815 ubox
+236 245 0.2828 ubox
+236 247 0.2253 ubox
+237 244 0.2632 ubox
+237 246 0.2234 ubox
+238 245 0.2143 ubox
+239 269 0.2542 ubox
+240 268 0.2497 ubox
+241 250 0.1444 ubox
+241 259 0.1086 ubox
+242 249 0.1631 ubox
+242 258 0.1166 ubox
+242 266 0.5438 ubox
+243 248 0.1629 ubox
+243 250 0.1067 ubox
+243 257 0.1156 ubox
+243 265 0.5849 ubox
+243 278 0.3860 ubox
+244 249 0.1014 ubox
+244 264 0.5748 ubox
+244 277 0.3807 ubox
+245 263 0.5163 ubox
+245 276 0.3730 ubox
+247 253 0.1142 ubox
+247 261 0.5815 ubox
+248 260 0.6118 ubox
+248 273 0.3472 ubox
+248 281 0.8060 ubox
+249 259 0.6090 ubox
+249 272 0.3414 ubox
+249 280 0.7949 ubox
+250 258 0.6028 ubox
+250 269 0.1172 ubox
+250 271 0.3231 ubox
+250 279 0.7827 ubox
+251 257 0.5938 ubox
+251 268 0.1250 ubox
+251 278 0.7623 ubox
+252 267 0.1204 ubox
+252 269 0.3433 ubox
+252 277 0.6576 ubox
+253 268 0.3597 ubox
+253 274 0.1262 ubox
+254 266 0.2898 ubox
+254 267 0.2557 ubox
+254 269 0.1203 ubox
+254 273 0.1050 ubox
+255 265 0.3755 ubox
+255 268 0.1320 ubox
+255 274 0.3819 ubox
+255 278 0.2582 ubox
+256 264 0.3657 ubox
+256 267 0.1289 ubox
+256 273 0.3490 ubox
+256 277 0.3872 ubox
+256 286 0.1328 ubox
+257 263 0.3490 ubox
+257 266 0.1183 ubox
+257 273 0.3089 ubox
+257 276 0.4772 ubox
+257 285 0.1291 ubox
+257 286 0.1098 ubox
+258 262 0.3191 ubox
+258 265 0.1103 ubox
+258 272 0.3241 ubox
+258 275 0.4650 ubox
+258 284 0.1241 ubox
+259 264 0.1094 ubox
+259 269 0.1274 ubox
+259 270 0.1648 ubox
+259 271 0.3149 ubox
+259 285 0.1635 ubox
+260 268 0.1266 ubox
+260 284 0.1723 ubox
+261 268 0.2749 ubox
+261 272 0.4357 ubox
+261 274 0.1121 ubox
+261 283 0.1697 ubox
+261 301 0.2163 ubox
+262 267 0.2723 ubox
+262 269 0.1622 ubox
+262 271 0.4299 ubox
+262 273 0.1141 ubox
+262 300 0.2265 ubox
+263 268 0.1605 ubox
+263 272 0.1121 ubox
+263 283 0.1559 ubox
+263 291 0.1489 ubox
+263 299 0.2231 ubox
+264 280 0.2413 ubox
+264 282 0.2235 ubox
+264 290 0.1701 ubox
+264 298 0.2191 ubox
+265 276 0.1035 ubox
+265 279 0.2580 ubox
+265 281 0.2329 ubox
+265 297 0.2143 ubox
+266 275 0.1023 ubox
+266 278 0.2466 ubox
+266 280 0.1657 ubox
+266 288 0.1735 ubox
+267 280 0.2164 ubox
+267 287 0.1809 ubox
+268 276 0.2682 ubox
+268 279 0.2736 ubox
+268 286 0.1779 ubox
+268 293 0.2688 ubox
+268 294 0.1108 ubox
+269 275 0.2628 ubox
+269 278 0.2690 ubox
+269 284 0.1493 ubox
+269 291 0.1984 ubox
+269 292 0.2792 ubox
+270 274 0.2338 ubox
+270 283 0.1492 ubox
+270 290 0.2339 ubox
+270 291 0.2730 ubox
+271 282 0.1369 ubox
+271 289 0.1978 ubox
+271 290 0.2506 ubox
+273 280 0.1490 ubox
+273 282 0.1103 ubox
+273 287 0.3931 ubox
+273 291 0.1523 ubox
+274 279 0.1492 ubox
+274 281 0.1111 ubox
+274 286 0.4013 ubox
+275 285 0.3924 ubox
+275 313 0.1647 ubox
+276 283 0.3591 ubox
+276 288 0.3050 ubox
+276 312 0.1685 ubox
+277 282 0.3316 ubox
+277 287 0.3015 ubox
+277 311 0.1648 ubox
+278 286 0.2958 ubox
+278 310 0.1601 ubox
+280 305 0.1631 ubox
+281 304 0.1698 ubox
+282 303 0.1659 ubox
+283 297 0.2631 ubox
+284 296 0.2514 ubox
+287 295 0.3578 ubox
+288 294 0.3778 ubox
+288 295 0.1121 ubox
+288 297 0.1448 ubox
+289 293 0.3669 ubox
+289 294 0.1126 ubox
+289 296 0.1399 ubox
+289 297 0.1397 ubox
+290 295 0.1280 ubox
+290 296 0.1362 ubox
+291 295 0.1025 ubox
+291 317 0.1206 ubox
+292 316 0.1390 ubox
+293 315 0.1413 ubox
+293 322 0.9918 ubox
+294 314 0.1389 ubox
+294 321 0.9994 ubox
+295 320 0.9946 ubox
+296 319 0.9874 ubox
+297 318 0.9928 ubox
+298 317 0.9762 ubox
+299 316 0.9564 ubox
+300 314 0.1650 ubox
+300 315 0.9049 ubox
+301 313 0.1895 ubox
+302 313 0.3681 ubox
+303 311 0.8286 ubox
+303 312 0.3335 ubox
+304 310 0.8348 ubox
+305 309 0.7423 ubox
+308 317 0.1655 ubox
+309 316 0.1745 ubox
+309 342 0.1862 ubox
+310 315 0.1742 ubox
+310 318 0.1224 ubox
+310 341 0.1889 ubox
+310 343 0.1109 ubox
+311 317 0.1175 ubox
+311 340 0.1818 ubox
+311 342 0.1084 ubox
+313 332 0.1241 ubox
+313 339 0.1254 ubox
+314 331 0.1839 ubox
+314 338 0.1372 ubox
+315 330 0.1816 ubox
+315 338 0.1353 ubox
+316 329 0.1787 ubox
+316 337 0.1279 ubox
+317 328 0.1725 ubox
+319 334 0.4393 ubox
+320 333 0.4526 ubox
+322 331 0.4854 ubox
+323 330 0.4731 ubox
+323 359 0.1147 ubox
+323 362 0.3949 ubox
+324 331 0.1681 ubox
+324 358 0.1166 ubox
+324 361 0.4025 ubox
+325 330 0.1473 ubox
+325 336 0.1321 ubox
+326 335 0.1366 ubox
+326 351 0.1307 ubox
+326 355 0.1304 ubox
+326 360 0.4317 ubox
+326 363 0.1469 ubox
+327 334 0.1336 ubox
+327 350 0.1367 ubox
+327 354 0.1357 ubox
+327 359 0.4474 ubox
+327 362 0.1667 ubox
+328 333 0.1008 ubox
+328 358 0.4440 ubox
+328 361 0.1660 ubox
+328 366 0.1212 ubox
+329 340 0.1015 ubox
+329 345 0.1019 ubox
+329 348 0.1385 ubox
+329 365 0.1306 ubox
+330 344 0.1055 ubox
+330 347 0.1343 ubox
+330 356 0.1430 ubox
+330 364 0.1290 ubox
+331 339 0.2299 ubox
+331 343 0.1048 ubox
+331 349 0.3803 ubox
+331 363 0.1273 ubox
+332 338 0.2345 ubox
+332 345 0.1845 ubox
+332 348 0.3899 ubox
+332 354 0.4280 ubox
+332 358 0.2314 ubox
+332 362 0.1052 ubox
+333 337 0.2165 ubox
+333 344 0.1896 ubox
+333 347 0.3859 ubox
+333 353 0.4343 ubox
+333 356 0.2433 ubox
+333 357 0.2089 ubox
+334 343 0.1883 ubox
+334 346 0.3814 ubox
+334 352 0.4182 ubox
+334 353 0.1332 ubox
+334 355 0.2785 ubox
+334 356 0.1640 ubox
+335 342 0.1842 ubox
+335 345 0.3759 ubox
+335 354 0.2824 ubox
+336 341 0.1732 ubox
+336 344 0.3688 ubox
+336 351 0.7863 ubox
+336 353 0.1986 ubox
+337 350 0.8635 ubox
+337 358 0.1691 ubox
+338 343 0.1490 ubox
+338 349 0.8590 ubox
+338 357 0.1666 ubox
+339 348 0.8458 ubox
+340 347 0.8308 ubox
+340 355 0.1343 ubox
+341 354 0.1492 ubox
+342 353 0.1467 ubox
+348 373 0.1761 ubox
+349 358 0.1205 ubox
+349 361 0.1030 ubox
+349 372 0.1934 ubox
+350 357 0.1168 ubox
+350 360 0.1015 ubox
+350 371 0.1858 ubox
+354 367 0.1726 ubox
+355 366 0.1773 ubox
+356 365 0.1752 ubox
+356 366 0.1109 ubox
+357 365 0.1226 ubox
+357 369 0.2391 ubox
+357 372 0.5099 ubox
+358 363 0.1719 ubox
+358 364 0.1228 ubox
+358 368 0.2359 ubox
+359 363 0.1092 ubox
+359 367 0.2281 ubox
+359 370 0.8206 ubox
+359 386 0.1224 ubox
+360 366 0.1531 ubox
+360 369 0.8665 ubox
+360 385 0.1499 ubox
+361 368 0.8542 ubox
+362 367 0.7884 ubox
+363 382 0.2034 ubox
+363 383 0.1562 ubox
+364 381 0.1996 ubox
+364 382 0.1674 ubox
+365 374 0.1831 ubox
+365 380 0.1821 ubox
+366 373 0.2175 ubox
+366 379 0.1432 ubox
+366 380 0.1878 ubox
+366 403 0.1051 ubox
+367 372 0.2235 ubox
+367 378 0.1000 ubox
+367 402 0.1617 ubox
+368 378 0.2468 ubox
+368 401 0.1938 ubox
+369 377 0.2612 ubox
+369 400 0.1941 ubox
+369 403 0.1474 ubox
+370 376 0.2409 ubox
+370 399 0.1903 ubox
+370 402 0.1493 ubox
+371 378 0.1355 ubox
+371 398 0.1867 ubox
+371 401 0.1523 ubox
+372 377 0.1399 ubox
+372 397 0.1828 ubox
+372 400 0.1506 ubox
+373 399 0.1453 ubox
+374 390 0.1329 ubox
+374 398 0.1281 ubox
+375 387 0.1038 ubox
+376 386 0.1082 ubox
+376 388 0.4830 ubox
+376 409 0.7070 ubox
+377 385 0.1102 ubox
+377 387 0.5473 ubox
+377 408 0.8207 ubox
+378 386 0.5479 ubox
+378 407 0.8136 ubox
+379 385 0.5462 ubox
+379 406 0.8107 ubox
+380 384 0.4689 ubox
+380 405 0.8036 ubox
+381 404 0.7921 ubox
+382 403 0.7794 ubox
+385 400 0.7349 ubox
+386 399 0.6923 ubox
+386 426 0.4559 ubox
+387 425 0.5047 ubox
+388 398 0.6750 ubox
+388 424 0.5192 ubox
+389 397 0.6943 ubox
+389 423 0.5148 ubox
+390 396 0.6691 ubox
+390 422 0.4989 ubox
+397 416 0.7617 ubox
+398 415 0.7548 ubox
+399 414 0.7543 ubox
+400 413 0.7532 ubox
+401 412 0.7428 ubox
+402 411 0.7329 ubox
+403 410 0.7206 ubox
+413 420 0.1015 ubox
+413 430 0.1181 ubox
+413 453 0.1192 ubox
+414 452 0.1119 ubox
+415 424 0.1339 ubox
+415 428 0.3759 ubox
+416 423 0.1358 ubox
+416 427 0.3709 ubox
+416 453 0.2848 ubox
+416 454 0.2643 ubox
+417 426 0.3579 ubox
+417 452 0.2346 ubox
+418 451 0.1689 ubox
+418 452 0.5309 ubox
+419 424 0.1251 ubox
+419 451 0.5958 ubox
+419 452 0.1896 ubox
+420 446 0.1708 ubox
+420 450 0.6086 ubox
+420 451 0.2141 ubox
+421 445 0.1626 ubox
+421 446 0.2496 ubox
+421 449 0.5923 ubox
+421 450 0.2164 ubox
+422 448 0.5336 ubox
+422 449 0.2107 ubox
+423 443 0.1469 ubox
+423 445 0.6980 ubox
+424 442 0.1492 ubox
+424 444 0.7006 ubox
+425 441 0.1469 ubox
+425 443 0.6919 ubox
+426 440 0.1409 ubox
+426 442 0.6810 ubox
+426 465 0.7053 ubox
+427 436 0.2469 ubox
+427 441 0.6681 ubox
+427 464 0.8028 ubox
+428 435 0.2439 ubox
+428 439 0.2357 ubox
+428 440 0.6234 ubox
+428 463 0.8006 ubox
+429 437 0.2587 ubox
+429 438 0.3017 ubox
+429 462 0.7842 ubox
+430 436 0.2783 ubox
+430 437 0.2683 ubox
+430 438 0.3128 ubox
+430 461 0.7685 ubox
+431 437 0.3374 ubox
+431 438 0.1545 ubox
+431 441 0.1420 ubox
+431 460 0.7501 ubox
+432 440 0.1452 ubox
+432 454 0.3843 ubox
+432 455 0.2322 ubox
+432 459 0.5617 ubox
+433 439 0.1674 ubox
+433 453 0.5675 ubox
+433 454 0.2502 ubox
+434 438 0.1339 ubox
+434 451 0.4680 ubox
+434 452 0.4382 ubox
+435 450 0.5864 ubox
+435 451 0.2159 ubox
+436 454 0.2154 ubox
+437 453 0.2100 ubox
+438 447 0.6668 ubox
+439 446 0.6694 ubox
+439 451 0.1251 ubox
+439 458 0.1032 ubox
+440 445 0.6564 ubox
+440 450 0.1251 ubox
+440 458 0.2024 ubox
+441 457 0.1957 ubox
+443 455 0.1446 ubox
+445 454 0.4227 ubox
+446 453 0.4202 ubox
+446 481 0.1235 ubox
+447 452 0.4000 ubox
+447 480 0.1265 ubox
+448 479 0.1244 ubox
+448 486 0.2407 ubox
+449 478 0.1221 ubox
+449 485 0.2911 ubox
+450 477 0.1188 ubox
+450 484 0.2905 ubox
+450 490 0.2849 ubox
+451 483 0.2592 ubox
+451 489 0.3372 ubox
+452 459 0.1348 ubox
+452 483 0.1437 ubox
+452 488 0.3529 ubox
+453 458 0.1751 ubox
+453 482 0.1780 ubox
+453 487 0.3511 ubox
+454 461 0.1126 ubox
+455 460 0.1017 ubox
+455 480 0.1571 ubox
+457 482 0.4910 ubox
+458 477 0.4531 ubox
+458 481 0.4991 ubox
+459 476 0.4478 ubox
+459 480 0.4881 ubox
+460 475 0.4314 ubox
+460 478 0.3176 ubox
+460 479 0.3619 ubox
+460 485 0.3720 ubox
+461 477 0.4324 ubox
+461 484 0.3921 ubox
+462 474 0.7181 ubox
+462 483 0.3853 ubox
+463 473 0.7605 ubox
+463 482 0.3789 ubox
+464 472 0.7501 ubox
+464 481 0.3728 ubox
+465 471 0.6914 ubox
+465 480 0.3406 ubox
+469 476 0.1319 ubox
+470 476 0.1073 ubox
+471 483 0.2023 ubox
+471 501 0.4084 ubox
+471 510 0.1677 ubox
+472 482 0.2215 ubox
+472 500 0.4605 ubox
+472 509 0.1895 ubox
+473 481 0.2202 ubox
+473 498 0.2552 ubox
+473 508 0.1853 ubox
+474 480 0.2030 ubox
+474 497 0.1777 ubox
+474 507 0.1775 ubox
+475 497 0.6422 ubox
+475 515 0.1432 ubox
+476 496 0.6741 ubox
+476 514 0.1461 ubox
+477 495 0.6726 ubox
+478 494 0.6611 ubox
+479 493 0.6052 ubox
+480 488 0.1583 ubox
+480 501 0.1124 ubox
+480 510 0.3255 ubox
+481 487 0.1687 ubox
+481 491 0.6061 ubox
+481 500 0.1141 ubox
+481 509 0.3540 ubox
+482 486 0.1500 ubox
+482 490 0.5903 ubox
+482 499 0.1050 ubox
+482 508 0.3473 ubox
+483 507 0.3369 ubox
+484 495 0.1314 ubox
+484 506 0.3290 ubox
+485 494 0.1297 ubox
+486 493 0.1114 ubox
+487 504 0.1824 ubox
+487 508 0.1324 ubox
+488 503 0.1715 ubox
+489 507 0.2952 ubox
+490 500 0.1329 ubox
+490 506 0.3145 ubox
+490 509 0.6752 ubox
+491 498 0.1914 ubox
+491 505 0.3093 ubox
+491 508 0.6663 ubox
+492 504 0.2563 ubox
+492 514 0.1529 ubox
+493 513 0.1787 ubox
+494 505 0.6510 ubox
+494 512 0.1836 ubox
+495 504 0.7104 ubox
+495 511 0.1815 ubox
+496 503 0.7019 ubox
+497 502 0.6848 ubox
+497 510 0.1800 ubox
+498 509 0.1804 ubox
+498 532 0.2741 ubox
+499 531 0.2736 ubox
+499 538 0.1828 ubox
+500 508 0.1740 ubox
+500 530 0.2685 ubox
+500 537 0.1918 ubox
+501 507 0.1633 ubox
+502 538 0.1472 ubox
+503 534 0.3048 ubox
+503 537 0.1498 ubox
+504 531 0.2792 ubox
+504 532 0.1525 ubox
+504 533 0.3457 ubox
+504 536 0.1546 ubox
+505 527 0.2552 ubox
+505 531 0.1614 ubox
+505 532 0.3373 ubox
+505 535 0.1513 ubox
+506 524 0.1341 ubox
+506 526 0.2562 ubox
+506 529 0.6021 ubox
+506 530 0.1767 ubox
+507 523 0.1316 ubox
+507 525 0.2476 ubox
+507 528 0.6109 ubox
+507 529 0.1054 ubox
+508 527 0.6036 ubox
+509 526 0.5947 ubox
+510 521 0.3288 ubox
+511 520 0.3341 ubox
+519 527 0.2239 ubox
+519 531 0.1352 ubox
+519 546 0.1615 ubox
+519 552 0.1440 ubox
+520 526 0.2303 ubox
+520 529 0.3024 ubox
+520 530 0.1403 ubox
+520 545 0.1648 ubox
+520 551 0.1463 ubox
+521 525 0.2049 ubox
+521 528 0.2987 ubox
+521 529 0.1341 ubox
+521 544 0.1617 ubox
+521 550 0.1411 ubox
+522 527 0.2732 ubox
+522 543 0.1557 ubox
+524 556 0.1898 ubox
+525 555 0.1855 ubox
+526 539 0.1000 ubox
+526 549 0.2822 ubox
+526 560 0.4157 ubox
+527 548 0.2710 ubox
+527 559 0.3884 ubox
+528 552 0.1053 ubox
+529 536 0.1971 ubox
+529 549 0.2559 ubox
+529 556 0.1953 ubox
+529 557 0.5355 ubox
+530 535 0.1936 ubox
+530 546 0.2005 ubox
+530 549 0.3805 ubox
+530 555 0.1964 ubox
+530 556 0.5274 ubox
+531 547 0.1582 ubox
+531 548 0.3452 ubox
+531 554 0.2236 ubox
+532 545 0.7824 ubox
+532 553 0.1910 ubox
+533 544 0.7847 ubox
+533 551 0.1428 ubox
+533 553 0.5010 ubox
+533 570 0.1557 ubox
+534 543 0.7735 ubox
+534 546 0.2471 ubox
+534 552 0.5020 ubox
+534 569 0.1531 ubox
+535 542 0.7574 ubox
+535 545 0.2597 ubox
+535 551 0.4927 ubox
+535 568 0.1491 ubox
+536 540 0.2111 ubox
+536 544 0.2567 ubox
+537 543 0.2014 ubox
+537 549 0.4474 ubox
+537 555 0.2486 ubox
+538 548 0.4185 ubox
+538 554 0.2753 ubox
+539 545 0.2398 ubox
+539 553 0.2798 ubox
+540 546 0.1202 ubox
+540 552 0.1960 ubox
+541 546 0.1420 ubox
+541 552 0.2340 ubox
+542 549 0.1588 ubox
+542 560 0.1190 ubox
+543 548 0.1565 ubox
+543 550 0.3019 ubox
+543 558 0.1993 ubox
+544 549 0.3034 ubox
+544 557 0.2180 ubox
+545 556 0.2161 ubox
+549 583 0.1167 ubox
+550 582 0.1117 ubox
+551 560 0.2491 ubox
+551 580 0.1617 ubox
+551 582 0.1068 ubox
+551 589 0.1797 ubox
+551 590 0.1889 ubox
+552 559 0.2438 ubox
+552 579 0.1550 ubox
+552 581 0.1201 ubox
+552 587 0.2942 ubox
+553 560 0.1057 ubox
+553 580 0.1219 ubox
+553 586 0.4024 ubox
+553 589 0.2587 ubox
+554 575 0.2926 ubox
+554 588 0.2502 ubox
+555 574 0.3061 ubox
+555 578 0.1001 ubox
+555 585 0.6010 ubox
+555 587 0.1345 ubox
+556 573 0.3044 ubox
+556 577 0.1004 ubox
+556 584 0.6600 ubox
+557 570 0.1381 ubox
+557 583 0.6520 ubox
+558 569 0.1284 ubox
+558 582 0.6322 ubox
+559 569 0.3128 ubox
+559 580 0.1455 ubox
+560 568 0.3192 ubox
+560 570 0.1252 ubox
+561 569 0.1173 ubox
+564 576 0.3186 ubox
+565 575 0.2991 ubox
+567 601 0.1289 ubox
+568 575 0.1578 ubox
+568 580 0.1523 ubox
+568 599 0.4859 ubox
+568 600 0.1169 ubox
+569 574 0.1676 ubox
+569 579 0.1496 ubox
+569 598 0.4793 ubox
+569 609 0.1783 ubox
+570 602 0.1048 ubox
+570 608 0.2026 ubox
+571 607 0.1822 ubox
+573 594 0.5470 ubox
+573 608 0.1824 ubox
+574 593 0.5372 ubox
+574 607 0.1736 ubox
+575 592 0.4943 ubox
+575 604 0.2980 ubox
+575 606 0.1172 ubox
+576 603 0.3228 ubox
+577 589 0.2199 ubox
+577 590 0.3465 ubox
+577 594 0.2247 ubox
+577 602 0.3179 ubox
+578 588 0.1643 ubox
+578 593 0.2188 ubox
+578 601 0.3062 ubox
+579 588 0.4299 ubox
+580 587 0.4539 ubox
+580 620 0.6890 ubox
+581 619 0.5646 ubox
+582 591 0.3272 ubox
+582 604 0.1448 ubox
+583 590 0.4216 ubox
+583 600 0.3194 ubox
+583 603 0.1574 ubox
+583 618 0.1276 ubox
+584 589 0.4141 ubox
+584 594 0.1182 ubox
+584 599 0.3125 ubox
+584 602 0.1555 ubox
+584 616 0.5552 ubox
+585 593 0.1136 ubox
+585 601 0.1500 ubox
+585 615 0.5884 ubox
+586 595 0.2877 ubox
+586 598 0.2225 ubox
+586 614 0.5802 ubox
+587 594 0.2863 ubox
+587 599 0.1248 ubox
+587 613 0.5188 ubox
+588 596 0.2052 ubox
+588 598 0.1106 ubox
+588 612 0.5102 ubox
+589 595 0.2142 ubox
+589 611 0.5513 ubox
+590 610 0.5284 ubox
+590 617 0.1529 ubox
+590 620 0.1857 ubox
+591 608 0.4890 ubox
+591 616 0.1469 ubox
+591 618 0.1109 ubox
+591 619 0.1353 ubox
+592 607 0.4734 ubox
+592 615 0.1367 ubox
+592 619 0.1724 ubox
+593 606 0.4464 ubox
+593 614 0.1242 ubox
+593 621 0.2713 ubox
+594 617 0.4884 ubox
+594 620 0.2524 ubox
+595 602 0.3377 ubox
+595 616 0.4719 ubox
+595 618 0.3061 ubox
+595 619 0.1751 ubox
+596 601 0.3085 ubox
+596 603 0.1887 ubox
+596 615 0.4108 ubox
+596 616 0.1306 ubox
+597 603 0.1088 ubox
+597 613 0.1583 ubox
+597 615 0.1210 ubox
+597 616 0.4295 ubox
+597 619 0.1684 ubox
+598 602 0.1121 ubox
+598 613 0.5846 ubox
+598 615 0.4747 ubox
+598 618 0.1537 ubox
+599 611 0.2479 ubox
+599 612 0.5910 ubox
+599 614 0.4515 ubox
+599 617 0.1371 ubox
+600 610 0.2400 ubox
+600 611 0.5641 ubox
+600 612 0.4981 ubox
+601 609 0.2227 ubox
+601 610 0.4524 ubox
+601 611 0.4774 ubox
+602 610 0.5419 ubox
+603 609 0.5059 ubox
+607 621 0.2542 ubox
+608 620 0.2331 ubox
+609 619 0.1908 ubox
+610 618 0.1649 ubox
+showpage
+end
+%%EOF
