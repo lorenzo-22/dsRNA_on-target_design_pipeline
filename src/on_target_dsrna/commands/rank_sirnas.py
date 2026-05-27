@@ -26,6 +26,11 @@ def run(
 ) -> None:
     """Run the RNAxs 21-mer siRNA ranking pipeline for every gene in data/clean/."""
     console = Console(stderr=True)
+
+    if not input_dir.is_dir():
+        console.print(f"[red]Input directory not found: {input_dir}[/red]")
+        raise typer.Exit(code=1)
+
     output_dir.mkdir(parents=True, exist_ok=True)
 
     fasta_files = sorted(input_dir.glob("*.fasta"))
@@ -40,6 +45,7 @@ def run(
 
     svc = SiRNARankingService(viennarna_bin=viennarna_bin)
 
+    errors: list[str] = []
     for fasta_path in fasta_files:
         gene_name = fasta_path.stem
         gene_out = output_dir / gene_name
@@ -54,5 +60,9 @@ def run(
         except Exception as e:
             logger.error(f"Ranking failed for '{gene_name}': {e}")
             console.print(f"  [red]✗[/red] {gene_name}: {e}")
+            errors.append(gene_name)
 
-    console.print("\n[green bold]✓ Ranking complete[/green bold]")
+    if errors:
+        console.print(f"\n[yellow]Ranking complete with {len(errors)} error(s): {', '.join(errors)}[/yellow]")
+    else:
+        console.print("\n[green bold]✓ Ranking complete[/green bold]")
