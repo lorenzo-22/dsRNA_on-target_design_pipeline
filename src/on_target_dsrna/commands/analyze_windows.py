@@ -31,6 +31,10 @@ def run(
         console.print("[red]No valid window sizes provided[/red]")
         raise typer.Exit(code=1)
 
+    if not input_dir.is_dir():
+        console.print(f"[red]Input directory not found: {input_dir}[/red]")
+        raise typer.Exit(code=1)
+
     gene_dirs = sorted([d for d in input_dir.iterdir() if d.is_dir()])
     if not gene_dirs:
         console.print(f"[red]No gene subdirectories found in {input_dir}[/red]")
