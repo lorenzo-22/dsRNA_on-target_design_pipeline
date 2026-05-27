@@ -1,5 +1,6 @@
 """fetch command: download CDS sequences from OrthoDB for all genes."""
 import io
+import re
 from pathlib import Path
 
 import typer
@@ -20,7 +21,7 @@ def _parse_gene_ids(path: Path) -> list[str]:
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
-            parts = line.split(",")
+            parts = line.split(",", 2)
             if len(parts) >= 3:
                 names.append(parts[2].strip())
     return names
@@ -77,6 +78,13 @@ def run(
     output_dir.mkdir(parents=True, exist_ok=True)
     errors_log.parent.mkdir(parents=True, exist_ok=True)
 
+    if not gene_ids.exists():
+        console.print(f"[red]File not found: {gene_ids}[/red]")
+        raise typer.Exit(code=1)
+    if not organisms.exists():
+        console.print(f"[red]File not found: {organisms}[/red]")
+        raise typer.Exit(code=1)
+
     gene_names = _parse_gene_ids(gene_ids)
     organism_list = _parse_organisms(organisms)
 
@@ -96,7 +104,7 @@ def run(
     errors: list[str] = []
 
     for gene_name in gene_names:
-        safe_name = gene_name.replace(" ", "_")
+        safe_name = re.sub(r"[^a-zA-Z0-9_\-]", "_", gene_name.replace(" ", "_"))
         out_path = output_dir / f"{safe_name}.fasta"
 
         # 1. Find cluster

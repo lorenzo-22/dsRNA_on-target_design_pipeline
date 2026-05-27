@@ -25,7 +25,7 @@ class AlignmentService:
             List of (id_bytes, gapped_sequence_bytes) tuples in alignment order.
         """
         pyfamsa_seqs = [
-            pyfamsa.Sequence(rec.id.encode(), str(rec.seq).encode())
+            pyfamsa.Sequence(rec.description.encode(), str(rec.seq).encode())
             for rec in sequences
         ]
         aligner = pyfamsa.Aligner()
