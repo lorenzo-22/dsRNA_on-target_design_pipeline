@@ -4,88 +4,77 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Computational pipeline for designing double-stranded RNA (dsRNA/siRNA) targeting *Osmia rufa* (mason bee). The pipeline identifies optimal 21-bp siRNA candidates targeting 35 genes (primarily 26S proteasome subunits) from the NCBI reference genome assembly GCF_907164935.1.
+Computational pipeline for designing double-stranded RNA (dsRNA/siRNA) targeting *Osmia rufa* (mason bee).
+Targets 35 genes (primarily 26S proteasome subunits). CDS sequences are fetched from OrthoDB.
+siRNA candidates are ranked thermodynamically using the RNAxs pipeline.
 
 ## Environment Setup
 
-Dependencies are managed with `uv`. The project has a `.venv/` virtual environment.
+```bash
+# Install package in editable mode
+uv pip install -e .
+
+# ViennaRNA tools are required for the rank step:
+export VIENNARNA_BIN=/home/projects/rth/sirna_uchida/bin
+```
+
+## Running the Pipeline
 
 ```bash
-# Activate virtual environment
-source .venv/bin/activate
+# Full pipeline (all steps)
+on-target-dsrna run-all
 
-# Install dependencies (pyfamsa, matplotlib, seaborn, biopython, pandas)
-uv pip install -r requirements.txt
+# Individual steps
+on-target-dsrna fetch      # OrthoDB → data/clean/
+on-target-dsrna align      # MSA + plots → output/alignments/ + output/plots/
+on-target-dsrna rank       # RNAxs ranking → output/rnaxs/
+on-target-dsrna windows    # Sliding window analysis → output/rnaxs/
+
+# Options
+on-target-dsrna fetch --help
 ```
 
-ViennaRNA tools are loaded from `/home/projects/rth/sirna_uchida/bin/` (required for the RNAxs pipeline).
-
-## Pipeline Workflow
-
-The pipeline runs in sequence:
-
-### 1. Sequence Extraction
-```bash
-python src/extract_sequences.py
-```
-Reads gene names from `data/raw/gene_ids.txt` (column 3), parses the gzipped NCBI FASTA (`data/raw/GCF_907164935.1_iOsmBic2.1_cds_from_genomic.fna.gz`), and writes one FASTA per gene to `data/processed/`.
-
-### 2. Multiple Sequence Alignment & Visualization
-```bash
-python src/run_pyfamsa_plots.py
-```
-Processes all FASTA files in `data/clean/`, runs pyfamsa alignment, and generates per-gene outputs in `output/alignments/` (aligned FASTA) and `output/plots/` (alignment plot + identity matrix heatmap).
-
-### 3. siRNA Candidate Generation & Ranking (RNAxs pipeline)
-```bash
-bash src/run_rnaxs_single_21.sh <multi_fasta_file>
-```
-For each gene in the input FASTA:
-1. `get_all_sirnas_21.py` — splits FASTA and generates all 21-bp siRNA candidates from reverse-complement sequences
-2. `RNAxs_21.pl` — ranks candidates by thermodynamic criteria (free energy threshold: -18.40 kcal/mol)
-3. PostScript plots converted to PDF
-4. `analyze_windows.py` — sliding window analysis (300–500 bp windows) on ranked candidates + mRNA accessibility (lunp format)
-
-### 4. Format Conversion
-```bash
-perl src/conv_output_to_tsv.pl <rnaxs_output>
-```
-Converts RNAxs ranked output to TSV.
-
-## Architecture
+## Package Structure
 
 ```
-data/
-  raw/          # NCBI genome FASTA (gzipped) + gene_ids.txt
-  clean/        # Manually curated per-gene FASTA files (33 genes)
-  processed/    # Output of extract_sequences.py
-
-src/
-  extract_sequences.py      # NCBI FASTA → per-gene FASTA files
-  run_pyfamsa_plots.py      # Alignment + visualization workflow
-  plot_alignments.py        # Alignment/identity matrix plotting functions
-  get_all_sirnas_21.py      # Generates all 21-bp siRNA candidates
-  run_rnaxs_single_21.sh    # Orchestrates full RNAxs ranking pipeline
-  RNAxs_21.pl               # Core siRNA thermodynamic ranking (Perl)
-  analyze_windows.py        # Sliding window analysis of siRNA rankings
-  conv_output_to_tsv.pl     # RNAxs output → TSV converter
-
-output/
-  alignments/   # Aligned FASTA files (*_alignment.fasta)
-  plots/        # PNG visualizations (*_alignment_plot.png, *_identity_matrix.png)
+src/on_target_dsrna/
+  cli.py                    ← Typer app, all commands
+  _logging.py               ← loguru setup
+  models.py                 ← Gene, WindowResult dataclasses
+  commands/
+    fetch_cds.py            ← fetch command (OrthoDB CDS download)
+    align.py                ← align command (pyfamsa MSA + plots)
+    rank_sirnas.py          ← rank command (RNAxs pipeline)
+    analyze_windows.py      ← windows command (sliding window scoring)
+  services/
+    orthodb.py              ← OrthoDB REST API client
+    alignment.py            ← AlignmentService (pyfamsa + plots + organism selection)
+    sirna_ranking.py        ← SiRNARankingService (wraps RNAxs tools)
+    window_analysis.py      ← WindowAnalysisService (3 scoring metrics)
+  tools/
+    RNAxs_21.pl             ← thermodynamic siRNA ranking (Perl)
+    get_all_sirnas_21.py    ← 21-mer candidate generator
+    run_rnaxs_single_21.sh  ← legacy shell orchestrator (kept for reference)
+    conv_output_to_tsv.pl   ← RNAxs output converter (auxiliary)
 ```
 
-## Key Data Formats
+## Key Data Files
 
-- **gene_ids.txt**: Three columns — `TC_ID`, `iB_ID`, `Gene_Name [optional_range]`; gene names read from column 3
-- **siRNA candidates**: FASTA files named `{gene_id}.all.sirnas.fa`; siRNA positions are 1-based from the reverse complement
-- **RNAxs output**: Space-delimited, converted to TSV by `conv_output_to_tsv.pl`
-- **Accessibility data**: lunp format (ViennaRNA RNAplfold output)
+- `data/raw/gene_ids.txt` — target gene list (format: `TC_ID,iB_ID,Gene Name`)
+- `data/raw/organisms.txt` — target organism names matching OrthoDB species names
+- `data/clean/<GeneName>.fasta` — per-gene CDS FASTA (one seq per organism, written by `fetch`)
+- `output/rnaxs/<Gene>/<Gene>_output.csv` — RNAxs TSV output (RANK, Pos, Status, ...)
+- `output/rnaxs/<Gene>/sequence_lunp` — ViennaRNA accessibility profile
 
 ## siRNA Ranking Criteria (RNAxs_21.pl)
 
-The Perl script ranks 21-bp candidates using four thermodynamic thresholds (all set to -100 to disable filtering, except free energy max = -18.40 kcal/mol):
-- Folding energy
-- Unpaired probability
-- Secondary structure
-- Minimum free energy
+Ranks 21-bp candidates using thermodynamic thresholds:
+- Free energy threshold: -18.40 kcal/mol
+- Other thresholds set to -100 (disabled)
+
+## Window Analysis Scoring
+
+Three metrics, all with configurable window size (default 300 bp):
+1. **by_rank** — window with lowest average rank of GOOD siRNAs
+2. **by_good_count** — window with highest GOOD siRNA density (count/bp)
+3. **by_combined_score** — window with highest Σ(1/rank) score
