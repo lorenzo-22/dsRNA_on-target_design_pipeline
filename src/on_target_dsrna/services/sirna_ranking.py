@@ -43,9 +43,9 @@ class SiRNARankingService:
         return f">{best.id}\n{best.seq}\n"
 
     def generate_candidates(
-        self, fasta_path: Path, gene_name: str, output_dir: Path
+        self, seq_str: str, gene_name: str, output_dir: Path
     ) -> tuple[Path, Path]:
-        """Run get_all_sirnas_21.py on the longest sequence.
+        """Run get_all_sirnas_21.py on the provided single-sequence FASTA string.
 
         Generates <gene_name>.transcript.fa and <gene_name>.all.sirnas.fa
         in output_dir.
@@ -54,15 +54,11 @@ class SiRNARankingService:
             (transcript_fa_path, all_sirnas_fa_path)
         """
         output_dir = output_dir.resolve()
-        longest_seq = self.select_longest(fasta_path)
         script = self.tools_dir / "get_all_sirnas_21.py"
-
-        if not fasta_path.exists():
-            raise FileNotFoundError(f"Input FASTA not found: {fasta_path}")
 
         result = subprocess.run(
             [sys.executable, str(script), gene_name],
-            input=longest_seq,
+            input=seq_str,
             capture_output=True,
             text=True,
             env=self._env(),
@@ -84,6 +80,49 @@ class SiRNARankingService:
 
         return transcript_fa, sirnas_fa
 
+    def compute_accessibility(self, transcript_fa: Path, output_dir: Path) -> Path:
+        """Run RNAplfold on the transcript sequence to produce sequence_lunp.
+
+        RNAxs_21.pl calls RNAplfold internally via a shell backtick with no error
+        checking, so if ViennaRNA is not on the subprocess PATH the lunp file is
+        silently missing and all accessibility values become near-zero.  Running
+        RNAplfold explicitly here ensures the file exists (and is correct) before
+        the Perl script reads it.
+
+        The sequence is piped as '>sequence\\n<seq>' to match the header used
+        inside RNAxs_21.pl so that RNAplfold writes 'sequence_lunp'.
+
+        Returns:
+            Path to the produced sequence_lunp file.
+        """
+        output_dir = output_dir.resolve()
+        records = list(SeqIO.parse(transcript_fa, "fasta"))
+        if not records:
+            raise ValueError(f"No sequences in {transcript_fa}")
+        seq = str(max(records, key=lambda r: len(r.seq)).seq)
+        fasta_input = f">sequence\n{seq}\n"
+
+        result = subprocess.run(
+            ["RNAplfold", "-W", "80", "-L", "40", "-u", "16"],
+            input=fasta_input,
+            capture_output=True,
+            text=True,
+            env=self._env(),
+            cwd=str(output_dir),
+            timeout=self.timeout,
+        )
+        if result.returncode != 0:
+            raise RuntimeError(
+                f"RNAplfold failed:\n{result.stderr.strip()}"
+            )
+        lunp = output_dir / "sequence_lunp"
+        if not lunp.exists():
+            raise RuntimeError(
+                "RNAplfold exited 0 but sequence_lunp was not created. "
+                "Check ViennaRNA version and PATH."
+            )
+        return lunp
+
     def rank_candidates(self, gene_name: str, output_dir: Path) -> Path:
         """Run RNAxs_21.pl to rank siRNA candidates.
 
@@ -104,6 +143,8 @@ class SiRNARankingService:
             raise FileNotFoundError(f"Transcript FASTA not found: {transcript_fa}")
         if not sirnas_fa.exists():
             raise FileNotFoundError(f"siRNA candidates FASTA not found: {sirnas_fa}")
+
+        self.compute_accessibility(transcript_fa, output_dir)
 
         with open(output_csv, "w") as out_f:
             result = subprocess.run(

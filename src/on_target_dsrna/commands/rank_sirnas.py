@@ -1,11 +1,31 @@
 """rank command: run the RNAxs 21-mer siRNA pipeline for all genes."""
+import json
+import re as _re
 from pathlib import Path
 
 import typer
+from Bio import SeqIO
 from loguru import logger
 from rich.console import Console
 
 from on_target_dsrna.services.sirna_ranking import SiRNARankingService
+
+
+def _org_name(rec) -> str:
+    """Extract organism_name from OrthoDB JSON header, fall back to rec.id."""
+    m = _re.search(r'\{.*\}', rec.description)
+    if m:
+        try:
+            data = json.loads(m.group())
+            if "organism_name" in data:
+                return data["organism_name"]
+        except json.JSONDecodeError:
+            pass
+    return rec.id
+
+
+def _safe(s: str) -> str:
+    return _re.sub(r'[^a-zA-Z0-9_\-]', '_', s.replace(' ', '_'))
 
 
 def run(
@@ -53,19 +73,28 @@ def run(
     errors: list[str] = []
     for fasta_path in fasta_files:
         gene_name = fasta_path.stem
-        gene_out = output_dir / gene_name
-        gene_out.mkdir(parents=True, exist_ok=True)
-
         console.print(f"  Processing {gene_name}...")
-        try:
-            svc.generate_candidates(fasta_path, gene_name, gene_out)
-            svc.rank_candidates(gene_name, gene_out)
-            svc.convert_ps_to_pdf(gene_out)
-            console.print(f"  [green]✓[/green] {gene_name}")
-        except Exception as e:
-            logger.error(f"Ranking failed for '{gene_name}': {e}")
-            console.print(f"  [red]✗[/red] {gene_name}: {e}")
+        records = list(SeqIO.parse(fasta_path, "fasta"))
+        if not records:
+            console.print(f"  [yellow]Skip[/yellow] {gene_name}: empty FASTA")
             errors.append(gene_name)
+            continue
+
+        for rec in records:
+            org_name = _org_name(rec)
+            org_out = output_dir / gene_name / _safe(org_name)
+            org_out.mkdir(parents=True, exist_ok=True)
+            seq_str = f">{rec.id}\n{str(rec.seq)}\n"
+            label = f"{gene_name} / {org_name}"
+            try:
+                svc.generate_candidates(seq_str, gene_name, org_out)
+                svc.rank_candidates(gene_name, org_out)
+                svc.convert_ps_to_pdf(org_out)
+                console.print(f"    [green]✓[/green] {label}")
+            except Exception as e:
+                logger.error(f"Ranking failed for '{label}': {e}")
+                console.print(f"    [red]✗[/red] {label}: {e}")
+                errors.append(label)
 
     if errors:
         console.print(f"\n[yellow]Ranking complete with {len(errors)} error(s): {', '.join(errors)}[/yellow]")

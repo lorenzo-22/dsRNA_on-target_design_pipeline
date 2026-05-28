@@ -35,32 +35,33 @@ def run(
         console.print(f"[red]Input directory not found: {input_dir}[/red]")
         raise typer.Exit(code=1)
 
-    gene_dirs = sorted([d for d in input_dir.iterdir() if d.is_dir()])
-    if not gene_dirs:
-        console.print(f"[red]No gene subdirectories found in {input_dir}[/red]")
+    # Find all result dirs: any dir containing both sequence_lunp and *_output.csv.
+    # Handles flat (output/rnaxs/<Gene>/) and nested (output/rnaxs/<Gene>/<Org>/) layouts.
+    result_entries: list[tuple[Path, Path]] = []
+    for lunp in sorted(input_dir.rglob("sequence_lunp")):
+        result_dir = lunp.parent
+        csv_files = sorted(result_dir.glob("*_output.csv"))
+        if csv_files:
+            result_entries.append((result_dir, csv_files[0]))
+
+    if not result_entries:
+        console.print(f"[red]No result directories found in {input_dir}[/red]")
         raise typer.Exit(code=1)
 
     console.print(f"\n[bold]Window Analysis[/bold]")
-    console.print(f"  Input:   {input_dir} ({len(gene_dirs)} genes)")
+    console.print(f"  Input:   {input_dir} ({len(result_entries)} result dir(s))")
     console.print(f"  Windows: {ws} bp\n")
 
-    for gene_dir in gene_dirs:
-        gene_name = gene_dir.name
-        output_csv = gene_dir / f"{gene_name}_output.csv"
-        lunp_file = gene_dir / "sequence_lunp"
-
-        if not output_csv.exists():
-            console.print(f"  [yellow]Skip[/yellow] {gene_name}: no _output.csv")
-            continue
-        if not lunp_file.exists():
-            console.print(f"  [yellow]Skip[/yellow] {gene_name}: no sequence_lunp")
-            continue
+    for result_dir, csv_file in result_entries:
+        gene_name = csv_file.stem.removesuffix("_output")
+        label = str(result_dir.relative_to(input_dir))
+        lunp_file = result_dir / "sequence_lunp"
 
         try:
-            svc.analyze(output_csv, lunp_file, gene_name, gene_dir, window_sizes=ws)
-            console.print(f"  [green]✓[/green] {gene_name}")
+            svc.analyze(csv_file, lunp_file, gene_name, result_dir, window_sizes=ws)
+            console.print(f"  [green]✓[/green] {label}")
         except Exception as e:
-            logger.error(f"Window analysis failed for '{gene_name}': {e}")
-            console.print(f"  [red]✗[/red] {gene_name}: {e}")
+            logger.error(f"Window analysis failed for '{label}': {e}")
+            console.print(f"  [red]✗[/red] {label}: {e}")
 
     console.print("\n[green bold]✓ Window analysis complete[/green bold]")
