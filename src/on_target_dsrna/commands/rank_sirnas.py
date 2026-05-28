@@ -18,10 +18,15 @@ def run(
         help="Root output directory (one subdirectory per gene)",
     ),
     viennarna_bin: str = typer.Option(
-        "/home/projects/rth/sirna_uchida/bin",
+        "",
         "--viennarna-bin",
-        help="Path to ViennaRNA tools directory",
+        help="Path to ViennaRNA bin dir (empty = use PATH as-is)",
         envvar="VIENNARNA_BIN",
+    ),
+    timeout: int = typer.Option(
+        3600,
+        "--timeout",
+        help="Per-gene subprocess timeout in seconds (large genes may need >1h)",
     ),
 ) -> None:
     """Run the RNAxs 21-mer siRNA ranking pipeline for every gene in data/clean/."""
@@ -43,7 +48,7 @@ def run(
     console.print(f"  Output: {output_dir}")
     console.print(f"  ViennaRNA bin: {viennarna_bin}\n")
 
-    svc = SiRNARankingService(viennarna_bin=viennarna_bin)
+    svc = SiRNARankingService(viennarna_bin=viennarna_bin, timeout=timeout)
 
     errors: list[str] = []
     for fasta_path in fasta_files:

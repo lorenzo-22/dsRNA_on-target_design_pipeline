@@ -36,9 +36,10 @@ def run_all(
     rnaxs_out: Path = typer.Option(Path("output/rnaxs"), "--rnaxs"),
     window_sizes: str = typer.Option("300", "--windows", "-w"),
     viennarna_bin: str = typer.Option(
-        "/home/projects/rth/sirna_uchida/bin",
+        "",
         "--viennarna-bin",
         envvar="VIENNARNA_BIN",
+        help="Path to ViennaRNA bin dir (empty = use PATH as-is)",
     ),
 ) -> None:
     """Run the full pipeline: fetch → align → rank → windows."""

@@ -14,8 +14,8 @@ siRNA candidates are ranked thermodynamically using the RNAxs pipeline.
 # Install package in editable mode
 uv pip install -e .
 
-# ViennaRNA tools are required for the rank step:
-export VIENNARNA_BIN=/home/projects/rth/sirna_uchida/bin
+# ViennaRNA tools must be on PATH (load module before running rank/run-all):
+# module load ViennaRNA  (or equivalent)
 ```
 
 ## Running the Pipeline

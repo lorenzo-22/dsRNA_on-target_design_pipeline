@@ -8,7 +8,7 @@ from Bio import SeqIO
 from loguru import logger
 
 TOOLS_DIR = Path(__file__).parent.parent / "tools"
-VIENNARNA_BIN = os.environ.get("VIENNARNA_BIN", "/home/projects/rth/sirna_uchida/bin")
+VIENNARNA_BIN = os.environ.get("VIENNARNA_BIN", "")
 
 
 class SiRNARankingService:
@@ -18,7 +18,7 @@ class SiRNARankingService:
         self,
         tools_dir: Path = TOOLS_DIR,
         viennarna_bin: str = VIENNARNA_BIN,
-        timeout: int = 600,
+        timeout: int = 3600,
     ) -> None:
         self.tools_dir = tools_dir
         self.viennarna_bin = viennarna_bin
@@ -28,7 +28,8 @@ class SiRNARankingService:
         """Build subprocess env with ViennaRNA bin prepended to PATH."""
         env = os.environ.copy()
         existing_path = env.get("PATH", "")
-        env["PATH"] = f"{self.viennarna_bin}:{existing_path}"
+        if self.viennarna_bin:
+            env["PATH"] = f"{self.viennarna_bin}:{existing_path}"
         return env
 
     def select_longest(self, fasta_path: Path) -> str:
@@ -52,6 +53,7 @@ class SiRNARankingService:
         Returns:
             (transcript_fa_path, all_sirnas_fa_path)
         """
+        output_dir = output_dir.resolve()
         longest_seq = self.select_longest(fasta_path)
         script = self.tools_dir / "get_all_sirnas_21.py"
 
@@ -91,6 +93,7 @@ class SiRNARankingService:
         Returns:
             Path to the output CSV (TSV format).
         """
+        output_dir = output_dir.resolve()
         transcript_fa = output_dir / f"{gene_name}.transcript.fa"
         sirnas_fa = output_dir / f"{gene_name}.all.sirnas.fa"
         output_csv = output_dir / f"{gene_name}_output.csv"
