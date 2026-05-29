@@ -46,6 +46,7 @@ def test_run_all_default_calls_fetch(tmp_path):
             "--clean", str(clean_dir),
         ])
 
+    assert result.exit_code == 0, result.output
     mock_fetch.assert_called_once()
     mock_align.assert_called_once()
     mock_rank.assert_called_once()
