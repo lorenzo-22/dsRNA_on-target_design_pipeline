@@ -1,4 +1,4 @@
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from typer.testing import CliRunner
 from on_target_dsrna.cli import app
 
@@ -7,7 +7,6 @@ runner = CliRunner()
 
 def test_run_all_skip_fetch_does_not_call_fetch(tmp_path):
     """--skip-fetch must bypass fetch_cds.run entirely."""
-    # Put a dummy FASTA in the clean dir so align/rank don't bail
     clean_dir = tmp_path / "clean"
     clean_dir.mkdir()
     (clean_dir / "Gene1.fasta").write_text(">seq1\nATGC\n")
@@ -48,3 +47,6 @@ def test_run_all_default_calls_fetch(tmp_path):
         ])
 
     mock_fetch.assert_called_once()
+    mock_align.assert_called_once()
+    mock_rank.assert_called_once()
+    mock_windows.assert_called_once()

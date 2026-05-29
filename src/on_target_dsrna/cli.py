@@ -41,23 +41,30 @@ def run_all(
         envvar="VIENNARNA_BIN",
         help="Path to ViennaRNA bin dir (empty = use PATH as-is)",
     ),
+    skip_fetch: bool = typer.Option(
+        False, "--skip-fetch",
+        help="Skip the OrthoDB fetch step; use --clean dir as-is.",
+    ),
 ) -> None:
     """Run the full pipeline: fetch → align → rank → windows."""
     console = Console(stderr=True)
     console.print("[bold]Running full pipeline[/bold]\n")
 
-    console.rule("[bold]Step 1: fetch[/bold]")
-    try:
-        fetch_cds.run(
-            gene_ids=gene_ids,
-            organisms=organisms,
-            output_dir=clean_dir,
-            taxon="6656",
-            errors_log=Path("output/fetch_errors.log"),
-        )
-    except (SystemExit, Exception) as e:
-        console.print(f"[red]Step 1 (fetch) failed: {e}[/red]")
-        raise typer.Exit(code=1)
+    if skip_fetch:
+        console.print("[dim]Step 1: fetch skipped (--skip-fetch)[/dim]")
+    else:
+        console.rule("[bold]Step 1: fetch[/bold]")
+        try:
+            fetch_cds.run(
+                gene_ids=gene_ids,
+                organisms=organisms,
+                output_dir=clean_dir,
+                taxon="6656",
+                errors_log=Path("output/fetch_errors.log"),
+            )
+        except (SystemExit, Exception) as e:
+            console.print(f"[red]Step 1 (fetch) failed: {e}[/red]")
+            raise typer.Exit(code=1)
 
     console.rule("[bold]Step 2: align[/bold]")
     try:
