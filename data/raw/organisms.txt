@@ -1,5 +1,0 @@
-# One organism name per line, matching OrthoDB species names exactly.
-# Example:
-# Apis mellifera
-# Bombus terrestris
-# Tribolium castaneum

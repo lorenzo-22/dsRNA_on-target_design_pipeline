@@ -5,7 +5,7 @@ import typer
 from rich.console import Console
 
 from on_target_dsrna._logging import setup_logging
-from on_target_dsrna.commands import align, analyze_windows, fetch_cds, rank_sirnas
+from on_target_dsrna.commands import align, analyze_windows, extract_windows_fasta, fetch_cds, rank_sirnas
 
 app = typer.Typer(
     name="on-target-dsrna",
@@ -17,6 +17,7 @@ app.command(name="fetch")(fetch_cds.run)
 app.command(name="align")(align.run)
 app.command(name="rank")(rank_sirnas.run)
 app.command(name="windows")(analyze_windows.run)
+app.command(name="extract-windows-fasta")(extract_windows_fasta.run)
 
 
 @app.command(name="run-all")
@@ -75,7 +76,7 @@ def run_all(
 
     console.rule("[bold]Step 3: rank[/bold]")
     try:
-        rank_sirnas.run(input_dir=clean_dir, output_dir=rnaxs_out, viennarna_bin=viennarna_bin)
+        rank_sirnas.run(input_dir=clean_dir, output_dir=rnaxs_out, viennarna_bin=viennarna_bin, timeout=3600)
     except (SystemExit, Exception) as e:
         console.print(f"[red]Step 3 (rank) failed: {e}[/red]")
         raise typer.Exit(code=1)

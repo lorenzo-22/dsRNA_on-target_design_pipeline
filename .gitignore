@@ -22,3 +22,7 @@ Thumbs.db
 
 # Build artifacts
 *.egg-info/
+
+# Pipeline data and outputs
+data/
+output/
